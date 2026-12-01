@@ -17,7 +17,7 @@ import re
 from .crawl import load_pages
 
 _HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
-_FENCE = re.compile(r"^```")
+_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 
 
 def fixed_chunks(page: dict, size: int = 1200, overlap: int = 200) -> list[dict]:
@@ -45,8 +45,63 @@ def heading_chunks(page: dict, max_chars: int = 2000) -> list[dict]:
         most ~max_chars, each piece keeping the same breadcrumb.
       * Chunk text = breadcrumb + "\\n\\n" + body. Use _chunk() to build the dict.
     """
-    # Part 2 — TODO: walk the lines, track the heading path, flush a chunk per section
-    raise NotImplementedError("TODO(Part 2): walk the lines, track the heading path, flush a chunk per section")
+    if max_chars <= 0:
+        raise ValueError("max_chars must be positive")
+
+    chunks = []
+    headings = []
+    paragraphs = []
+    lines = []
+    active_fence = None
+
+    def finish_paragraph():
+        text = "\n".join(lines).strip("\n")
+        if text.strip():
+            paragraphs.append(text)
+        lines.clear()
+
+    def finish_section():
+        finish_paragraph()
+        breadcrumb = " > ".join([page["title"], *(title for _, title in headings)])
+        piece = ""
+        for paragraph in paragraphs:
+            joined = f"{piece}\n\n{paragraph}" if piece else paragraph
+            if piece and len(joined) > max_chars:
+                chunks.append(_chunk(page, len(chunks), breadcrumb, f"{breadcrumb}\n\n{piece}"))
+                piece = paragraph
+            else:
+                piece = joined
+        if piece:
+            chunks.append(_chunk(page, len(chunks), breadcrumb, f"{breadcrumb}\n\n{piece}"))
+        paragraphs.clear()
+
+    for line in page["markdown"].splitlines():
+        fence = _FENCE.match(line)
+        if active_fence:
+            lines.append(line)
+            if fence and fence[1].startswith(active_fence) and not fence[2].strip():
+                active_fence = None
+            continue
+        if fence:
+            active_fence = fence[1]
+            lines.append(line)
+            continue
+
+        heading = _HEADING.match(line)
+        if heading:
+            finish_section()
+            level = len(heading[1])
+            while headings and headings[-1][0] >= level:
+                headings.pop()
+            if level > 1:
+                headings.append((level, heading[2].strip()))
+        elif line.strip():
+            lines.append(line)
+        else:
+            finish_paragraph()
+
+    finish_section()
+    return chunks
 
 
 def _chunk(page: dict, i: int, breadcrumb: str, text: str) -> dict:

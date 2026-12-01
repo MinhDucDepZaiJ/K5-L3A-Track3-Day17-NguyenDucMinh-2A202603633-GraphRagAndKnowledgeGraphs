@@ -1,0 +1,65 @@
+{
+  "wiki": {
+    "pages": 110,
+    "topics": 22,
+    "duplicates": 16,
+    "conflict_lines": 11,
+    "calls": 122,
+    "input_tokens": 187841,
+    "output_tokens": 29436,
+    "llm_seconds": 488.5,
+    "cost_usd": 0.2433
+  },
+  "graph": {
+    "nodes": 1205,
+    "edges": 4793,
+    "node_types": {
+      "Symbol": 266,
+      "Value": 206,
+      "Option": 162,
+      "Feature": 141,
+      "Page": 110,
+      "Method": 91,
+      "Library": 76,
+      "Component": 73,
+      "Event": 46,
+      "Mode": 12,
+      "Section": 11,
+      "Object": 11
+    },
+    "layers": {
+      "derived": 2506,
+      "deterministic": 1242,
+      "llm": 1045
+    },
+    "relations": {
+      "MENTIONED_IN": 1384,
+      "RELATED": 1122,
+      "MENTIONS": 434,
+      "CONFIGURED_BY": 405,
+      "LINKS_TO": 347,
+      "MEMBER_OF": 256,
+      "REQUIRES": 178,
+      "DEFAULT_IS": 151,
+      "PART_OF": 144,
+      "IN_SECTION": 110,
+      "NEXT": 95,
+      "ALTERNATIVE_TO": 67,
+      "INCOMPATIBLE_WITH": 39,
+      "IGNORES": 37,
+      "REPLACED_BY": 24
+    },
+    "calls": 110,
+    "input_tokens": 138211,
+    "output_tokens": 61976,
+    "llm_seconds": 828.5,
+    "cost_usd": 0.8962,
+    "triple_audit": {
+      "audited_pages": 110,
+      "triple_candidates": 1067,
+      "triple_invalid_ontology": 3,
+      "triple_invalid_evidence": 19,
+      "triple_accepted": 1045
+    }
+  }
+}
